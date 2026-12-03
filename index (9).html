@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen Answer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study desk; clear, explanatory, no hype.
+   IDEA: a marked-up answer sheet; each question gets a red answer mark and a worked explanation.
+   PICTURE: the working tool itself; the captured screen on the left, the answer sheet on the right.
+   COLOUR and TYPE: white, ink #121212, red #e3120b for answers, slate #2e6f8e for controls, pale #e3ecf0 panels; Source Serif 4 + Inter.
+   LAYOUT: modest title row, two columns of equal weight that stack below 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#5b6470,#9aa8b2);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb3d3);--panel:light-dark(#e3ecf0,#18252c);--line:light-dark(#cfd9de,#2a3a43);--card:light-dark(#fff,#132027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:12px}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.engine{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.on{background:#2f9e5b}.dot.warn{background:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);padding:18px;border-top:3px solid var(--ink)}
+h2{font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--slate);background:var(--card);color:var(--slate);font-weight:600;cursor:pointer}
+button.primary{background:var(--slate);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=text],input[type=password],textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--card)}
+label.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+label.chk input{width:20px;height:20px}
+.screen{position:relative;aspect-ratio:16/10;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.screen canvas{width:100%;height:100%;object-fit:contain;display:none}
+.screen.has canvas{display:block}.screen.has .empty{display:none}
+.empty{text-align:center;color:var(--mute);padding:20px;font-size:15px}
+.empty b{display:block;font:600 19px "Source Serif 4",serif;color:var(--ink);margin-bottom:6px}
+.drop{margin-top:12px;border:2px dashed var(--line);padding:14px;text-align:center;color:var(--mute);font-size:15px;cursor:pointer}
+.drop.over{border-color:var(--red);color:var(--ink)}
+kbd{font:12px/1 Inter,sans-serif;border:1px solid var(--line);padding:2px 5px;background:var(--card)}
+.msg{font-size:14px;margin:10px 0 0;color:var(--mute)}.msg.err{color:var(--red)}
+.busy{display:none;align-items:center;gap:10px;font-size:15px;color:var(--slate);margin-bottom:12px}
+.busy.on{display:flex}
+.spin{width:16px;height:16px;border:2px solid var(--slate);border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.scan{margin-bottom:22px}
+.when{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.q{background:var(--card);padding:14px 16px;margin-bottom:10px;border-left:3px solid var(--red)}
+.q h3{font:600 18px/1.3 "Source Serif 4",Georgia,serif;margin:0 0 8px;white-space:pre-wrap}
+.ans{font-weight:600;color:var(--red);margin:0 0 8px;white-space:pre-wrap}
+.ans span{color:var(--mute);font-weight:500;font-size:13px;display:block}
+.exp{margin:0;white-space:pre-wrap;font-size:15.5px}
+.exp-l{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.q .copy{min-height:36px;font-size:14px;margin-top:10px;padding:0 12px}
+.note{font-size:15px;color:var(--mute);font-style:italic}
+.blank{color:var(--mute);background:var(--card);padding:26px;text-align:center}
+details{margin-top:16px;background:var(--card);border:1px solid var(--line);padding:0 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.set{display:grid;gap:10px;padding-bottom:14px}.set label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+textarea{min-height:70px;resize:vertical}
+.small{font-size:13px;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Study helper</span>
+  <h1>Screen Answer: find the question, get the answer and the reasoning</h1>
+  <p class="lede">Share a browser tab or screen (or paste a screenshot). The AI reads what's on it, picks out each question, answers it, and explains how it got there so you learn the method.</p>
+  <div class="engine"><span class="dot" id="dot"></span><span id="engineTxt">Connecting to the AI…</span></div>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+  <section class="panel" aria-labelledby="h-src">
+    <h2 id="h-src">Your screen</h2>
+    <div class="row">
+      <button class="primary" id="shareBtn">Share a tab or screen</button>
+      <button id="scanBtn" disabled>Scan now</button>
+      <button id="stopBtn" disabled>Stop sharing</button>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="auto" disabled> Auto-scan when the screen changes</label>
+      <select id="every" aria-label="Auto-scan interval" disabled>
+        <option value="5">every 5 s</option><option value="10" selected>every 10 s</option><option value="20">every 20 s</option><option value="30">every 30 s</option>
+      </select>
+    </div>
+    <div class="screen" id="screen">
+      <canvas id="shot"></canvas>
+      <div class="empty"><b>Nothing captured yet</b>Share a tab, then press Scan now (or <kbd>S</kbd>).<br>Or paste a screenshot with <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>.</div>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button">Drop a screenshot here, or click to choose an image</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="msg" id="msg"></p>
+    <video id="vid" muted playsinline hidden></video>
+
+    <details id="settings">
+      <summary>Settings</summary>
+      <div class="set">
+        <label>Extra instructions for the AI (optional)
+          <textarea id="extra" placeholder="e.g. Show every step for math problems. Keep explanations short."></textarea></label>
+        <label id="pwBox" hidden>Site password<input type="password" id="pw" autocomplete="current-password"></label>
+        <div id="apiBox" class="set" hidden>
+          <p class="small">Running outside Claude, so this page calls the Anthropic API directly with your own key. The key stays in this browser only.</p>
+          <label>Anthropic API key<input type="password" id="key" autocomplete="off" placeholder="sk-ant-…"></label>
+          <label>Model<input type="text" id="model" value="claude-sonnet-5-5"></label>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-ans">
+    <h2 id="h-ans">Answers</h2>
+    <div class="busy" id="busy"><span class="spin"></span><span>Reading the screen and working out answers…</span></div>
+    <div id="out"><div class="blank">Answers and explanations will appear here, newest first.</div></div>
+  </section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const video=$('vid'),shot=$('shot'),screen=$('screen');
+let stream=null,timer=null,lastSig=null,busy=false,sample=null,mode='none',needPw=false;
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function msg(t,err){const m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'')}
+function setEngine(){
+  const dot=$('dot'),t=$('engineTxt');
+  if(mode==='claude'){dot.className='dot on';t.textContent='Connected to Claude — no API key needed';$('apiBox').hidden=true}
+  else if(mode==='server'){$('apiBox').hidden=true;$('pwBox').hidden=!needPw;const p=$('pw').value;
+    dot.className='dot '+(!needPw||p?'on':'warn');t.textContent=!needPw||p?'Connected to the AI — ready to scan':'Enter the site password in Settings to start';
+    if(needPw&&!p)$('settings').open=true}
+  else{$('apiBox').hidden=false;const k=$('key').value.trim();
+    dot.className='dot '+(k?'on':'warn');t.textContent=k?'Using your Anthropic API key':'Add your Anthropic API key in Settings to start';
+    if(!k)$('settings').open=true}
+}
+
+// Connect to Claude when the page runs inside Claude; otherwise fall back to an API key.
+(async()=>{
+  for(let i=0;i<15&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,100));
+  try{
+    if(window.claude&&window.claude.use){
+      const s=await window.claude.use('sample');
+      if(s){let ok=true;try{const l=await s.limits();ok=!!(l&&l.images)}catch(e){}
+        if(ok){sample=s;mode='claude'}}
+    }
+  }catch(e){}
+  if(mode!=='claude'&&location.protocol.startsWith('http')){
+    try{const r=await fetch('/api/health');if(r.ok){const h=await r.json();if(h&&h.ok){mode='server';needPw=!!h.password}
+      else if(h&&h.ok===false){mode='server';msg('The server is running but has no API key. Add OPENROUTER_API_KEY (or ANTHROPIC_API_KEY) in Render → Environment.',true)}}}catch(e){}
+  }
+  if(mode!=='claude'&&mode!=='server')mode='api';
+  setEngine();
+  let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(mode==='claude'||framed){
+    const b=$('shareBtn');b.disabled=true;b.textContent='Live sharing: use the downloaded file';
+    $('screen').querySelector('.empty').innerHTML='<b>Paste a screenshot to start</b>Take one with <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>, then click here and press <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>.';
+    msg('Claude\'s viewer blocks live screen sharing. Paste or drop a screenshot here, or open screen-answer.html in Chrome or Edge to scan a tab live.');
+  }
+})();
+$('key').value=store.get('sa-key');$('model').value=store.get('sa-model')||'claude-sonnet-5-5';$('extra').value=store.get('sa-extra');
+$('key').addEventListener('input',()=>{store.set('sa-key',$('key').value.trim());setEngine()});
+$('model').addEventListener('input',()=>store.set('sa-model',$('model').value.trim()));
+$('extra').addEventListener('input',()=>store.set('sa-extra',$('extra').value));
+$('pw').value=store.get('sa-pw');
+$('pw').addEventListener('input',()=>{store.set('sa-pw',$('pw').value);setEngine()});
+
+// ---------- Screen capture ----------
+async function share(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    msg('Live screen sharing is blocked in this viewer. Paste or drop a screenshot instead, or download this page and open it in Chrome/Edge for live tab scanning.',true);return}
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false});
+    video.srcObject=stream;await video.play();
+    stream.getVideoTracks()[0].addEventListener('ended',stopShare);
+    ['scanBtn','stopBtn','auto','every'].forEach(id=>$(id).disabled=false);
+    $('shareBtn').disabled=true;msg('Sharing. Switch to the tab with the question, then press Scan now — or turn on auto-scan.');
+    setTimeout(()=>scan(true),700);
+  }catch(e){
+    msg(e&&e.name==='NotAllowedError'?'Screen sharing was cancelled or is blocked here. You can paste or drop a screenshot instead.':'Could not start screen sharing: '+(e&&e.message||e)+'. Try pasting a screenshot instead.',true);
+  }
+}
+function stopShare(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+  clearInterval(timer);timer=null;$('auto').checked=false;
+  ['scanBtn','stopBtn','auto','every'].forEach(id=>$(id).disabled=true);$('shareBtn').disabled=false;msg('Stopped sharing.');
+}
+function drawToShot(src,w,h){
+  const scale=Math.min(1,1600/w);shot.width=Math.round(w*scale);shot.height=Math.round(h*scale);
+  shot.getContext('2d').drawImage(src,0,0,shot.width,shot.height);screen.classList.add('has');
+}
+function signature(){
+  const c=document.createElement('canvas');c.width=48;c.height=30;const x=c.getContext('2d');
+  x.drawImage(video,0,0,48,30);const d=x.getImageData(0,0,48,30).data,s=[];
+  for(let i=0;i<d.length;i+=4)s.push((d[i]+d[i+1]+d[i+2])/3);return s;
+}
+function changed(sig){
+  if(!lastSig)return true;let t=0;for(let i=0;i<sig.length;i++)t+=Math.abs(sig[i]-lastSig[i]);return t/sig.length>4;
+}
+function scan(force){
+  if(!stream||!video.videoWidth||busy)return;
+  const sig=signature();if(!force&&!changed(sig))return;lastSig=sig;
+  drawToShot(video,video.videoWidth,video.videoHeight);
+  shot.toBlob(b=>b&&ask(b,shot.toDataURL('image/jpeg',.85)),'image/jpeg',.85);
+}
+function setAuto(){
+  clearInterval(timer);timer=null;
+  if($('auto').checked&&stream){timer=setInterval(()=>scan(false),(+$('every').value)*1000);msg('Auto-scan on: a new scan runs only when the screen changes.')}
+}
+
+// ---------- Pasted / dropped images ----------
+function loadImage(file){
+  if(!file||!file.type.startsWith('image/'))return msg('That file isn\'t an image.',true);
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{drawToShot(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url);
+    shot.toBlob(b=>b&&ask(b,shot.toDataURL('image/jpeg',.85)),'image/jpeg',.85)};
+  img.onerror=()=>msg('Could not read that image.',true);img.src=url;
+}
+document.addEventListener('paste',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));
+  if(it){e.preventDefault();loadImage(it.getAsFile())}
+});
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('file').addEventListener('change',e=>{loadImage(e.target.files[0]);e.target.value=''});
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>loadImage(e.dataTransfer.files[0]));
+
+// ---------- Ask the AI ----------
+function prompt(){
+  const extra=$('extra').value.trim();
+  return `You are a patient tutor. The image is a screenshot of the user's screen.
+1. Find every question, problem or prompt visible on it (quiz items, homework, worksheets, forms, interview questions, puzzles). Ignore browser chrome, ads and menus.
+2. For each one, give the correct answer. For multiple choice, give the option letter and its text.
+3. For each one, give an explanation a student can learn from: the key idea, and the steps of reasoning or working (show the steps for any calculation). Keep it clear and concise.
+If part of a question is cut off or unreadable, say what you can see and what you assumed.
+If there is no question on the screen, return an empty list and describe briefly what is shown in "note".
+${extra?'Extra instructions from the user: '+extra+'\n':''}Reply with JSON only, no markdown fences, in exactly this shape:
+{"questions":[{"question":"the question as written","answer":"the answer","explanation":"why, step by step"}],"note":"optional short remark"}`;
+}
+async function viaApi(blob){
+  const key=$('key').value.trim();if(!key)throw new Error('Add your Anthropic API key in Settings first.');
+  const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:$('model').value.trim()||'claude-sonnet-5-5',max_tokens:3000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:blob.type||'image/jpeg',data}},{type:'text',text:prompt()}]}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('API error '+r.status));
+  return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+}
+async function viaServer(blob){
+  const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-app-password':$('pw').value},
+    body:JSON.stringify({image:data,media_type:blob.type||'image/jpeg',prompt:prompt()})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||('Server error '+r.status));if(r.status===429)e.code='rate_limited';throw e}
+  return j.text||'';
+}
+async function ask(blob,thumb){
+  if(busy)return;
+  if(mode==='none')return msg('Still connecting to the AI — try again in a second.',true);
+  busy=true;$('busy').classList.add('on');$('scanBtn').disabled=true;
+  try{
+    const text=mode==='claude'?(await sample(prompt(),{images:[blob],modelTier:'default',cache:false})).text:mode==='server'?await viaServer(blob):await viaApi(blob);
+    render(parse(text));msg('');
+  }catch(e){
+    const code=e&&e.code;
+    if(code==='not_granted'){msg('Claude access wasn\'t allowed for this page. Allow it when asked, then scan again.',true)}
+    else if(code==='rate_limited'){msg('Too many scans in a row. Auto-scan is paused; wait a moment and scan again.',true);$('auto').checked=false;setAuto()}
+    else{msg('Something went wrong: '+(e&&e.message||e),true);$('auto').checked=false;setAuto()}
+  }finally{busy=false;$('busy').classList.remove('on');$('scanBtn').disabled=!stream}
+}
+function parse(text){
+  const t=String(text||''),a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a){try{const j=JSON.parse(t.slice(a,b+1));if(j&&Array.isArray(j.questions))return j}catch(e){}}
+  return {questions:[],note:t.trim()||'No answer came back.'};
+}
+
+// ---------- Show results (all AI text set with textContent) ----------
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function render(r){
+  const out=$('out');const blank=out.querySelector('.blank');if(blank)blank.remove();
+  const g=el('div','scan'),w=el('div','when');
+  const n=r.questions.length;
+  w.append(el('span','',new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})),el('span','',n?n+(n===1?' question':' questions'):'No question found'));
+  g.append(w);
+  r.questions.forEach(q=>{
+    const c=el('article','q');
+    c.append(el('h3','',String(q.question||'Question')));
+    const an=el('p','ans');an.append(el('span','','Answer'),document.createTextNode(String(q.answer||'—')));c.append(an);
+    const ex=el('p','exp');ex.append(el('span','exp-l','Explanation'),document.createTextNode(String(q.explanation||'')));c.append(ex);
+    const cp=el('button','copy','Copy');
+    cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`Q: ${q.question}\nA: ${q.answer}\nWhy: ${q.explanation}`);cp.textContent='Copied'}catch(e){cp.textContent='Copy blocked'}setTimeout(()=>cp.textContent='Copy',1500)});
+    c.append(cp);g.append(c);
+  });
+  if(r.note)g.append(el('p','note',String(r.note)));
+  out.prepend(g);
+  while(out.children.length>15)out.lastElementChild.remove();
+}
+
+$('shareBtn').addEventListener('click',share);
+$('stopBtn').addEventListener('click',stopShare);
+$('scanBtn').addEventListener('click',()=>scan(true));
+$('auto').addEventListener('change',setAuto);
+$('every').addEventListener('change',setAuto);
+document.addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&stream){e.preventDefault();scan(true)}});
+}
+</script>
+</body>
+</html>
